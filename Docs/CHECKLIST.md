@@ -7,7 +7,7 @@ Source: the project brief. The teacher's PDF was not supplied, so check it again
 | 3+ scenes | MainMenu, Gameplay, Result | Written | [ ] |
 | Controllable player | Adventurer | Written | [ ] |
 | 5+ interactive objects | coins, keys, traps, enemies, gates, chests, levers, checkpoints | Written | [ ] |
-| 5+ scripts | 19 gameplay scripts | Written | [ ] |
+| 5+ scripts | 21 gameplay scripts | Written | [ ] |
 | 3+ prefabs | 16 prefabs | Written | [ ] |
 | 2+ input actions | move, sprint, jump, interact, pause | Written | [ ] |
 | 2+ collisions | solid and trigger | Written | [ ] |
