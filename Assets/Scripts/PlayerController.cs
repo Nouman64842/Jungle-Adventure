@@ -75,7 +75,7 @@ public class PlayerController : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(feet.position, 0.2f, ~0, QueryTriggerInteraction.Ignore);
         foreach (Collider hit in hits)
         {
-            if (hit.transform.root != transform.root) return true;
+            if (hit.attachedRigidbody != body) return true;
         }
         return false;
     }
