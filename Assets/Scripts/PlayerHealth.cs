@@ -1,12 +1,10 @@
 using UnityEngine;
 
-// Player health. Attached to: Player/Adventurer
-public class HealthManager : MonoBehaviour
+// Player health (hearts). Attached to: Player/Adventurer
+public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 5;
     public float safeTimeAfterHit = 1.5f;   // no damage again during this time
-
-    public PlayerController player;
     public Animator animator;
 
     private int currentHealth;
@@ -14,14 +12,12 @@ public class HealthManager : MonoBehaviour
 
     void Start()
     {
-        currentHealth = maxHealth;
-        UIManager.instance.UpdateHealth(currentHealth, maxHealth);
+        Restore();
     }
 
-    // Returns true if damage was really taken
-    public bool TakeDamage(int amount)
+    public void TakeDamage(int amount)
     {
-        if (currentHealth <= 0 || Time.time < safeUntil) return false;
+        if (currentHealth <= 0 || Time.time < safeUntil) return;
 
         safeUntil = Time.time + safeTimeAfterHit;
         currentHealth = Mathf.Max(currentHealth - amount, 0);
@@ -31,14 +27,12 @@ public class HealthManager : MonoBehaviour
         if (currentHealth == 0)
         {
             animator.SetTrigger("Die");
-            player.StopMoving();
-            GameManager.instance.LoseGame();
+            CheckpointManager.instance.LoseLife();
         }
         else
         {
             animator.SetTrigger("Hurt");
         }
-        return true;
     }
 
     // Returns false if health is already full
@@ -49,5 +43,12 @@ public class HealthManager : MonoBehaviour
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
         UIManager.instance.UpdateHealth(currentHealth, maxHealth);
         return true;
+    }
+
+    public void Restore()
+    {
+        currentHealth = maxHealth;
+        safeUntil = Time.time + safeTimeAfterHit;
+        UIManager.instance.UpdateHealth(currentHealth, maxHealth);
     }
 }

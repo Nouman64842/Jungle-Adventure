@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
-    public float moveSpeed = 6f;
+    public float moveSpeed = 5f;
+    public float sprintSpeed = 9f;
     public float jumpForce = 7f;
     public float turnSpeed = 12f;
 
@@ -19,6 +20,7 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private bool jumpRequested;
     private bool canMove = true;
+    private bool isSprinting;
 
     void Update()
     {
@@ -41,13 +43,16 @@ public class PlayerController : MonoBehaviour
             AudioManager.instance.PlayJump();
         }
 
+        isSprinting = keyboard.leftShiftKey.isPressed;
+
         if (moveDirection != Vector3.zero)
         {
             Quaternion target = Quaternion.LookRotation(moveDirection);
             model.rotation = Quaternion.Slerp(model.rotation, target, turnSpeed * Time.deltaTime);
         }
 
-        animator.SetFloat("Speed", moveDirection.magnitude);
+        // 0 = idle, 1 = walk, 2 = run
+        animator.SetFloat("Speed", moveDirection.magnitude * (isSprinting ? 2f : 1f));
         animator.SetBool("IsGrounded", isGrounded);
     }
 
@@ -57,8 +62,9 @@ public class PlayerController : MonoBehaviour
         isGrounded = CheckGrounded();
 
         Vector3 velocity = body.linearVelocity;
-        velocity.x = moveDirection.x * moveSpeed;
-        velocity.z = moveDirection.z * moveSpeed;
+        float speed = isSprinting ? sprintSpeed : moveSpeed;
+        velocity.x = moveDirection.x * speed;
+        velocity.z = moveDirection.z * speed;
 
         if (jumpRequested)
         {
@@ -92,6 +98,11 @@ public class PlayerController : MonoBehaviour
         body.linearVelocity = Vector3.zero;
         body.position = position;
         transform.position = position;
+    }
+
+    public void AllowMoving()
+    {
+        canMove = true;
     }
 
     public void StopMoving()

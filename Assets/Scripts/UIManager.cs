@@ -10,10 +10,14 @@ public class UIManager : MonoBehaviour
 
     [Header("HUD")]
     public Text scoreText;
-    public Text treasureText;
-    public Text healthText;
-    public Image healthBar;
+    public Text coinText;
+    public Text gemText;
+    public Text keyText;
+    public Text livesText;
+    public Image[] hearts;
+    public Text objectiveText;
     public Text messageText;
+    public Text promptText;       // "Press E ..."
 
     [Header("Panels")]
     public GameObject pausePanel;
@@ -28,7 +32,8 @@ public class UIManager : MonoBehaviour
     void Start()
     {
         pausePanel.SetActive(false);
-        ShowMessage("Collect the gems, then reach the exit!");
+        promptText.text = "";
+        ShowMessage("Welcome to the jungle!");
     }
 
     void Update()
@@ -36,28 +41,43 @@ public class UIManager : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        if (keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame)
+        if (keyboard.escapeKey.wasPressedThisFrame)
         {
             if (isPaused) Resume();
             else Pause();
         }
     }
 
-    public void UpdateScore(int score)
+    public void UpdateCounters(int score, int coins, int gems, int keys)
     {
         scoreText.text = "Score: " + score;
-    }
-
-    public void UpdateTreasures(int collected, int required)
-    {
-        treasureText.text = "Gems: " + collected + " / " + required;
+        coinText.text = coins.ToString();
+        gemText.text = gems.ToString();
+        keyText.text = keys + " / 3";
     }
 
     public void UpdateHealth(int current, int max)
     {
-        healthText.text = "Health: " + current + " / " + max;
-        // the bar is made narrower by moving its right anchor
-        healthBar.rectTransform.anchorMax = new Vector2((float)current / max, 1f);
+        for (int i = 0; i < hearts.Length; i++)
+        {
+            hearts[i].gameObject.SetActive(i < max);
+            hearts[i].color = i < current ? Color.white : new Color(0.2f, 0.2f, 0.2f, 0.8f);
+        }
+    }
+
+    public void UpdateLives(int lives)
+    {
+        livesText.text = "Lives: " + lives;
+    }
+
+    public void SetObjective(string objective)
+    {
+        objectiveText.text = objective;
+    }
+
+    public void ShowPrompt(string prompt)
+    {
+        promptText.text = prompt;
     }
 
     public void ShowMessage(string message)

@@ -30,7 +30,7 @@ public class EnemyPatrol : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        HealthManager health = other.GetComponent<HealthManager>();
+        PlayerHealth health = other.GetComponent<PlayerHealth>();
         if (health == null) return;
 
         // Falling onto the enemy from above = stomp

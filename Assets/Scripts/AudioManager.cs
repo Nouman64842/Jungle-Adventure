@@ -10,6 +10,8 @@ public class AudioManager : MonoBehaviour
     public AudioClip jumpSound;
     public AudioClip hurtSound;
     public AudioClip winSound;
+    public AudioClip doorSound;
+    public AudioClip checkpointSound;
 
     void Awake()
     {
@@ -20,4 +22,6 @@ public class AudioManager : MonoBehaviour
     public void PlayJump() { source.PlayOneShot(jumpSound); }
     public void PlayHurt() { source.PlayOneShot(hurtSound); }
     public void PlayWin() { source.PlayOneShot(winSound); }
+    public void PlayDoor() { source.PlayOneShot(doorSound); }
+    public void PlayCheckpoint() { source.PlayOneShot(checkpointSound); }
 }

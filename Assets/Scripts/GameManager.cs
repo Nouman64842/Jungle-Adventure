@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Score, treasure count, win and lose. Attached to: Game Managers/Game Manager
+// Score, collected items, win and lose. Attached to: Game Managers/Game Manager
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;   // lets other scripts call GameManager.instance
@@ -9,17 +9,17 @@ public class GameManager : MonoBehaviour
     // "static" values stay alive when the next scene loads
     public static bool playerWon;
     public static int finalScore;
-    public static int finalTreasures;
-
-    [Header("Rules")]
-    public int requiredTreasures = 10;
+    public static int finalCoins;
+    public static int finalGems;
 
     [Header("Difficulty (1 = normal)")]
     public float enemySpeedMultiplier = 1f;
     public int extraDamage = 0;          // added to every hit
 
     private int score;
-    private int treasures;
+    private int coins;
+    private int gems;
+    private int keys;
     private bool gameEnded;
 
     void Awake()
@@ -30,30 +30,35 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        UIManager.instance.UpdateScore(score);
-        UIManager.instance.UpdateTreasures(treasures, requiredTreasures);
+        RefreshHud();
     }
 
-    public void CollectTreasure(int value)
+    public void CollectTreasure(int value, bool isGem)
     {
-        score += value;
-        treasures++;
-        UIManager.instance.UpdateScore(score);
-        UIManager.instance.UpdateTreasures(treasures, requiredTreasures);
+        if (isGem) gems++;
+        else coins++;
+        AddScore(value);
+    }
 
-        if (treasures == requiredTreasures)
-            UIManager.instance.ShowMessage("The jungle exit is open!");
+    public void CollectKey()
+    {
+        keys++;
+        AddScore(50);
+        UIManager.instance.ShowMessage("You found a key!");
     }
 
     public void AddScore(int value)
     {
         score += value;
-        UIManager.instance.UpdateScore(score);
+        RefreshHud();
     }
 
-    public bool HasEnoughTreasure()
+    public int GetKeys() { return keys; }
+    public int GetGems() { return gems; }
+
+    void RefreshHud()
     {
-        return treasures >= requiredTreasures;
+        UIManager.instance.UpdateCounters(score, coins, gems, keys);
     }
 
     public void WinGame()
@@ -62,7 +67,7 @@ public class GameManager : MonoBehaviour
         gameEnded = true;
         playerWon = true;
         AudioManager.instance.PlayWin();
-        Invoke(nameof(LoadResultScene), 1f);
+        Invoke(nameof(LoadResultScene), 3.5f);   // time to watch the chest open
     }
 
     public void LoseGame()
@@ -70,13 +75,14 @@ public class GameManager : MonoBehaviour
         if (gameEnded) return;
         gameEnded = true;
         playerWon = false;
-        Invoke(nameof(LoadResultScene), 2f);   // time to see the death animation
+        Invoke(nameof(LoadResultScene), 2f);
     }
 
     void LoadResultScene()
     {
         finalScore = score;
-        finalTreasures = treasures;
+        finalCoins = coins;
+        finalGems = gems;
         SceneManager.LoadScene("Result");
     }
 }

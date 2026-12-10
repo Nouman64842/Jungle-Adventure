@@ -13,7 +13,7 @@ public class HealthPickup : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        HealthManager health = other.GetComponent<HealthManager>();
+        PlayerHealth health = other.GetComponent<PlayerHealth>();
         if (health != null && health.Heal(healAmount))
         {
             AudioManager.instance.PlayCollect();
